@@ -344,7 +344,7 @@ it.each(['default', 'auto-edit', 'yolo'])(
       history.at(-1)?.message?.parts?.[0].functionResponse?.response,
     ).toEqual({
       error:
-        'Hook data exceeds the 60 KiB resource or 8 MiB control/transaction limit.',
+        'Hook plan or input exceeds the 1 MiB inline limit or 8 MiB transaction budget.',
     });
     expect(JSON.stringify(history.at(-1))).not.toContain(
       'Original secret body.',

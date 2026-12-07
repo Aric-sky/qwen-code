@@ -10030,7 +10030,7 @@ it.each([
       'model',
       new AbortController().signal,
     );
-    expect(turn.hookStopReason).toContain('60 KiB');
+    expect(turn.hookStopReason).toContain('1 MiB');
     const saved = await checkpoint();
     const history = await session.sink.project();
     const responses = history
@@ -10068,7 +10068,7 @@ it.each([
         new AbortController().signal,
       ),
     ).toEqual(responses);
-    expect(restored.hookStopReason).toContain('60 KiB');
+    expect(restored.hookStopReason).toContain('1 MiB');
     expect(saved.tools!.items).toEqual(
       batchCalls.map(() =>
         expect.objectContaining({ state: 'settled', consumed: false }),
@@ -10447,9 +10447,7 @@ it('proves an oversized PreToolUse plan against the model input and refuses befo
   turn = createTurn(false, { mode: 'default' }, create());
   const signal = new AbortController().signal;
   const responses = await turn.execute([calls[1]], [parts[1]], 'model', signal);
-  expect(responses[0].functionResponse?.response?.['error']).toContain(
-    '60 KiB',
-  );
+  expect(responses[0].functionResponse?.response?.['error']).toContain('1 MiB');
   expect(seen.map(({ event }) => event)).toEqual([HookEventName.PostToolBatch]);
   expect(reportedInputs(seen[0])).toEqual([editA]);
   const occurrence = `prompt:${calls[1].callId}`;
@@ -11485,7 +11483,7 @@ it('refuses to guess an oversized PreToolUse input no saved record reproduces', 
     calls[1].name,
     calls[1].callId,
     [],
-    'Hook data exceeds the 60 KiB resource or 8 MiB control/transaction limit.',
+    'Hook plan or input exceeds the 1 MiB inline limit or 8 MiB transaction budget.',
   );
   await commit('tool_result', refused, 'model');
   const history = await session.sink.project();
@@ -11610,7 +11608,7 @@ it.each([false, true])(
               { text: 'batch reviewed' },
             ],
       );
-      if (oversized) expect(restored.hookStopReason).toContain('60 KiB');
+      if (oversized) expect(restored.hookStopReason).toContain('1 MiB');
       expect(seen).toHaveLength(dispatched);
     }
     expect(await savedHook(HookEventName.PostToolBatch, occurrence)).toEqual(

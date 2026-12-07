@@ -201,12 +201,17 @@ function exceedsHookInputLimit(value: unknown): boolean {
   );
 }
 
-function byteLimitOutput(event: HookEventName): HookOutput {
+function byteLimitOutput(
+  event: HookEventName,
+  limit: 'resource' | 'input' = 'resource',
+): HookOutput {
   return {
     continue: false,
     decision: 'block',
     reason:
-      'Hook data exceeds the 60 KiB resource or 8 MiB control/transaction limit.',
+      limit === 'input'
+        ? 'Hook plan or input exceeds the 1 MiB inline limit or 8 MiB transaction budget.'
+        : 'Hook data exceeds the 60 KiB resource or 8 MiB control/transaction limit.',
     ...(event === HookEventName.PermissionRequest
       ? {
           hookSpecificOutput: {
@@ -1402,7 +1407,7 @@ export class HostedHookSession {
     const output = cancelled
       ? cancelledResult().output
       : inputLimitExceeded
-        ? byteLimitOutput(event)
+        ? byteLimitOutput(event, 'input')
         : shellRefusalOutput(
             this.aggregateOutput(results, event),
             effectiveInput,
@@ -2084,7 +2089,7 @@ export class HostedHookSession {
       );
     }
     const output = inputLimitExceeded
-      ? byteLimitOutput(event)
+      ? byteLimitOutput(event, 'input')
       : shellRefusalOutput(
           this.aggregateOutput(results, event),
           effectiveInput,
